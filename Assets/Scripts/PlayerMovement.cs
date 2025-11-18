@@ -19,6 +19,8 @@ public class PlayerMovement : MonoBehaviour
     private float jumpCooldown = 0.1f;
     private float jumpCooldownTimer = 0;
 
+    private Vector3 spawnPos;
+
     private void OnEnable()
     {
         move.Enable();
@@ -34,6 +36,7 @@ public class PlayerMovement : MonoBehaviour
     private void Start()
     {
         rb = gameObject.GetComponent<Rigidbody2D>();
+        spawnPos = transform.position;
     }
 
     private void Update()
@@ -66,8 +69,20 @@ public class PlayerMovement : MonoBehaviour
 
     private void Jump()
     {
-        Debug.Log("jump");
         jumpCooldownTimer = jumpCooldown;
         rb.AddForce(Vector2.up * jumpForce);
+    }
+
+    private void Die()
+    {
+        transform.position = spawnPos;
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Danger"))
+        {
+            Die();
+        }
     }
 }

@@ -1423,6 +1423,10 @@ PrefabInstance:
       propertyPath: m_ColliderPaths.Array.data[0].m_ColliderPaths.Array.data[20].Array.data[3].Y
       value: -60000000
       objectReference: {fileID: 0}
+    - target: {fileID: 2992638505348125563, guid: ad737fa7100145247a041800432c4e90, type: 3}
+      propertyPath: m_TagString
+      value: Danger
+      objectReference: {fileID: 0}
     - target: {fileID: 3719021717285638690, guid: ad737fa7100145247a041800432c4e90, type: 3}
       propertyPath: m_Tiles.Array.size
       value: 404
