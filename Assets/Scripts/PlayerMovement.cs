@@ -3,6 +3,8 @@ using System.Runtime.CompilerServices;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections;
+using System.Collections.Generic;
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -44,6 +46,8 @@ public class PlayerMovement : MonoBehaviour
     [Header("Inputs")]
     [SerializeField] private InputAction move;
     [SerializeField] private InputAction jump;
+    private List<float> moveRecording;
+    private List<float> jumpRecording;
 
     [Header("Config")]
     [SerializeField] private float moveSpeed;
@@ -53,8 +57,6 @@ public class PlayerMovement : MonoBehaviour
     private float jumpCooldownTimer = 0;
 
     private Vector3 spawnPos;
-
-    public bool isGrounded = false;
 
     private void OnEnable()
     {
@@ -72,31 +74,75 @@ public class PlayerMovement : MonoBehaviour
     {
         rb = gameObject.GetComponent<Rigidbody2D>();
         spawnPos = transform.position;
+
+        moveRecording = new List<float>();
+        jumpRecording = new List<float>();
+
+        GameState.Instance.OnPhaseChange += PhaseChange;
     }
 
     private void Update()
     {
-        HandleMoveInput();
-        HandleJumpInput();
+        //HandleMoveInput();
+        // HandleJumpInput();
 
-        isGrounded = IsGrounded();
+        if (GameState.Instance.currPhase == GamePhase.RECORDING)
+        {
+            moveRecording.Add(move.ReadValue<float>());
+            jumpRecording.Add(jump.ReadValue<float>());
+        }
     }
 
-    private void HandleMoveInput()
+    private void PhaseChange(GamePhase phase)
     {
-        float moveInput = move.ReadValue<float>() * moveSpeed * Time.deltaTime;
-        transform.position = new Vector3(transform.position.x + moveInput, transform.position.y, transform.position.z);
+        switch (GameState.Instance.currPhase)
+        {
+            case GamePhase.PLANNING:
+                StopAllCoroutines();
+                transform.position = spawnPos;
+                break;
+            case GamePhase.RECORDING:
+                StopAllCoroutines();
+                transform.position = spawnPos;
+                moveRecording.Clear();
+                jumpRecording.Clear();
+                break;
+            case GamePhase.PLAYBACK:
+                StartCoroutine(PlaybackMovement());
+                break;
+        }
+
     }
 
-    private void HandleJumpInput()
+    private IEnumerator PlaybackMovement()
+    {
+        int pIndex = 0;
+        int endIndex = Math.Min(moveRecording.Count, jumpRecording.Count); // safety. also, calculate once instead of having two conditionals
+        while (pIndex < endIndex)
+        {
+            HandleMoveInput(moveRecording[pIndex]);
+            HandleJumpInput(jumpRecording[pIndex]);
+
+            pIndex++;
+            yield return null;
+        }
+        GameState.Instance.StopPlayback();
+    }
+
+    private void HandleMoveInput(float rawMoveInput)
+    {
+        float moveAmount = rawMoveInput * moveSpeed * Time.deltaTime;
+        transform.position = new Vector3(transform.position.x + moveAmount, transform.position.y, transform.position.z);
+    }
+
+    private void HandleJumpInput(float rawJumpInput)
     {
         jumpCooldownTimer -= Time.deltaTime;
         if (jumpCooldownTimer > 0) return;
 
-        float jumpInput = jump.ReadValue<float>();
-        if (jumpInput > 0)
+        if (rawJumpInput > 0)
         {
-            
+
             if (IsGrounded()) Jump();
         }
 
@@ -123,7 +169,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void Die()
     {
-        transform.position = spawnPos;
+        //transform.position = spawnPos;
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
