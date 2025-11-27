@@ -83,13 +83,15 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        //HandleMoveInput();
-        // HandleJumpInput();
-
         if (GameState.Instance.currPhase == GamePhase.RECORDING)
         {
             moveRecording.Add(move.ReadValue<float>());
             jumpRecording.Add(jump.ReadValue<float>());
+        }
+        else if (GameState.Instance.currPhase == GamePhase.PLANNING)
+        {
+            HandleMoveInput(move.ReadValue<float>());
+            HandleJumpInput(jump.ReadValue<float>());
         }
     }
 
