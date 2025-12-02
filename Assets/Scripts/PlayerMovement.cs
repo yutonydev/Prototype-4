@@ -42,6 +42,7 @@ public class PlayerMovement : MonoBehaviour
     [Header("References")]
     [SerializeField] private GroundCheck[] groundChecks; 
     private Rigidbody2D rb;
+    [SerializeField] private MoveVFX moveVFX;
 
     [Header("Inputs")]
     [SerializeField] private InputAction move;
@@ -83,13 +84,21 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        //HandleMoveInput();
-        // HandleJumpInput();
+
+        float moveInput = move.ReadValue<float>();
+        float jumpInput = jump.ReadValue<float>();
 
         if (GameState.Instance.currPhase == GamePhase.RECORDING)
         {
-            moveRecording.Add(move.ReadValue<float>());
-            jumpRecording.Add(jump.ReadValue<float>());
+            moveRecording.Add(moveInput);
+            jumpRecording.Add(jumpInput);
+            moveVFX.UpdateMoveVFX(moveInput);
+        }
+        else if (GameState.Instance.currPhase == GamePhase.PLANNING)
+        {
+            HandleMoveInput(moveInput);
+            HandleJumpInput(jumpInput);
+            moveVFX.UpdateMoveVFX(moveInput);
         }
     }
 
@@ -99,11 +108,11 @@ public class PlayerMovement : MonoBehaviour
         {
             case GamePhase.PLANNING:
                 StopAllCoroutines();
-                transform.position = spawnPos;
+                ResetPosition();
                 break;
             case GamePhase.RECORDING:
                 StopAllCoroutines();
-                transform.position = spawnPos;
+                ResetPosition();
                 moveRecording.Clear();
                 jumpRecording.Clear();
                 break;
@@ -122,6 +131,8 @@ public class PlayerMovement : MonoBehaviour
         {
             HandleMoveInput(moveRecording[pIndex]);
             HandleJumpInput(jumpRecording[pIndex]);
+
+            moveVFX.UpdateMoveVFX(moveRecording[pIndex]);
 
             pIndex++;
             yield return null;
@@ -170,6 +181,12 @@ public class PlayerMovement : MonoBehaviour
     private void Die()
     {
         //transform.position = spawnPos;
+    }
+
+    private void ResetPosition()
+    {
+        transform.position = spawnPos;
+        transform.rotation = Quaternion.identity;
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
