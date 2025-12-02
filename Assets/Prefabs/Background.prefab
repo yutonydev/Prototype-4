@@ -167,7 +167,7 @@ ParticleSystem:
     startLifetime:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 3
+      scalar: 2
       minScalar: 5
       maxCurve:
         serializedVersion: 2
@@ -921,7 +921,7 @@ ParticleSystem:
     rateOverTime:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 39.4
+      scalar: 100
       minScalar: 10
       maxCurve:
         serializedVersion: 2
@@ -1039,20 +1039,20 @@ ParticleSystem:
         - serializedVersion: 3
           time: 0
           value: 0
-          inSlope: 0
-          outSlope: 1
+          inSlope: 3.2675486
+          outSlope: 3.2675486
           tangentMode: 0
           weightedMode: 0
           inWeight: 0.33333334
-          outWeight: 0.33333334
+          outWeight: 0.025380708
         - serializedVersion: 3
           time: 1
-          value: 1
-          inSlope: 1
-          outSlope: 0
+          value: 0
+          inSlope: -0.15153806
+          outSlope: -0.15153806
           tangentMode: 0
           weightedMode: 0
-          inWeight: 0.33333334
+          inWeight: 0.063451946
           outWeight: 0.33333334
         m_PreInfinity: 2
         m_PostInfinity: 2
@@ -5358,7 +5358,7 @@ ParticleSystem:
     startLifetime:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 3
+      scalar: 2
       minScalar: 5
       maxCurve:
         serializedVersion: 2
@@ -6112,7 +6112,7 @@ ParticleSystem:
     rateOverTime:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 39.4
+      scalar: 100
       minScalar: 10
       maxCurve:
         serializedVersion: 2
@@ -6230,12 +6230,12 @@ ParticleSystem:
         - serializedVersion: 3
           time: 0
           value: 0
-          inSlope: 5.019231
-          outSlope: 5.019231
+          inSlope: 3.2840807
+          outSlope: 3.2840807
           tangentMode: 0
           weightedMode: 0
           inWeight: 0.33333334
-          outWeight: 0.011494253
+          outWeight: 0.21446699
         - serializedVersion: 3
           time: 1
           value: 0
