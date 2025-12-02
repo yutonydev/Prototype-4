@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -93,12 +94,14 @@ public class PlayerMovement : MonoBehaviour
             moveRecording.Add(moveInput);
             jumpRecording.Add(jumpInput);
             moveVFX.UpdateMoveVFX(moveInput);
+            if (jumpInput > 0 && IsGrounded()) moveVFX.SpawnJumpEffect();
         }
         else if (GameState.Instance.currPhase == GamePhase.PLANNING)
         {
             HandleMoveInput(moveInput);
             HandleJumpInput(jumpInput);
             moveVFX.UpdateMoveVFX(moveInput);
+            if (jumpInput > 0 && IsGrounded()) moveVFX.SpawnJumpEffect();
         }
     }
 
@@ -133,6 +136,7 @@ public class PlayerMovement : MonoBehaviour
             HandleJumpInput(jumpRecording[pIndex]);
 
             moveVFX.UpdateMoveVFX(moveRecording[pIndex]);
+            if (jumpRecording[pIndex] > 0) moveVFX.SpawnJumpEffect();
 
             pIndex++;
             yield return null;
@@ -176,6 +180,7 @@ public class PlayerMovement : MonoBehaviour
     {
         jumpCooldownTimer = jumpCooldown;
         rb.AddForce(Vector2.up * jumpForce);
+        moveVFX.SpawnJumpEffect();
     }
 
     private void Die()
