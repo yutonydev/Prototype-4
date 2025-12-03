@@ -28,6 +28,7 @@ public class LightEffect : MonoBehaviour
     {
         StopAllCoroutines();
         StartCoroutine(ChangeState(0));
+        active = false;
     }
 
     IEnumerator ChangeState(float goalStrength)
@@ -51,7 +52,11 @@ public class LightEffect : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Player"))
         {
-            if (!active) StartCoroutine(ChangeState(1));
+            if (!active)
+            {
+                StopAllCoroutines();
+                StartCoroutine(ChangeState(1));
+            }
             active = true;
         }
     }
