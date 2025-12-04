@@ -409,11 +409,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 5200703592977187893, guid: 88e488d623b96324b86c33d7d1a9d3b9, type: 3}
   m_PrefabInstance: {fileID: 374043813}
   m_PrefabAsset: {fileID: 0}
---- !u!212 &1309761926 stripped
-SpriteRenderer:
-  m_CorrespondingSourceObject: {fileID: 883415082990309352, guid: f0a4df8a4795fe545992bbbe1145df74, type: 3}
-  m_PrefabInstance: {fileID: 5187384373436391588}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1657610378
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6449,10 +6444,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 2079850284115770359, guid: f0a4df8a4795fe545992bbbe1145df74, type: 3}
-      propertyPath: sr
-      value: 
-      objectReference: {fileID: 1309761926}
     - target: {fileID: 2079850284115770359, guid: f0a4df8a4795fe545992bbbe1145df74, type: 3}
       propertyPath: moveVFX
       value: 
