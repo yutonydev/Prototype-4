@@ -9,12 +9,16 @@ public class Bouncepad : MonoBehaviour
 {
 
 
-     void OnTriggerEnter(Collider other)
+     void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("Player")){
-         Rigidbody rb = other.attachedRigidbody;
-         rb.AddForce(Vector2.up * 100f, ForceMode.Impulse);
-        }
+        if (other.gameObject.CompareTag("Player")){
+         Rigidbody2D rb = other.transform.parent.gameObject.GetComponent<Rigidbody2D>();
+         if (rb){
+            rb.AddForce(Vector2.up * 10f, ForceMode2D.Impulse);
+         }
+         
+       }
+       Debug.Log("Collided");
          
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created

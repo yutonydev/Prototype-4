@@ -4,12 +4,15 @@ public class AccelPad : MonoBehaviour
 {
 
 
-    void OnTriggerEnter(Collider other)
+    void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("Player")){
-         Rigidbody rb = other.attachedRigidbody;
-         rb.linearVelocity *= 2f;
-        }
+       if (other.gameObject.CompareTag("Player")){
+         Rigidbody2D rb = other.transform.parent.gameObject.GetComponent<Rigidbody2D>();
+         if (rb){
+            rb.linearVelocity *= 2;
+         }
+         
+       }
          
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
