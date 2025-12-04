@@ -147,6 +147,8 @@ public class PlayerMovement : MonoBehaviour
         ResetPosition();
         moveRecording.Clear();
         jumpRecording.Clear();
+        positionRecording.Clear();
+        rotationRecording.Clear();
         sr.enabled = false;
         dummyPlayer.SetActive(true);
         dummyPlayer.transform.position = gameObject.transform.position;
