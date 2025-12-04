@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -42,13 +43,18 @@ public class PlayerMovement : MonoBehaviour
     [Header("References")]
     [SerializeField] private GroundCheck[] groundChecks; 
     private Rigidbody2D rb;
+    [SerializeField] private SpriteRenderer sr;
     [SerializeField] private MoveVFX moveVFX;
+    [SerializeField] private GameObject dummyPlayer;
+    private Rigidbody2D dummyPlayerRb;
 
     [Header("Inputs")]
     [SerializeField] private InputAction move;
     [SerializeField] private InputAction jump;
     private List<float> moveRecording;
     private List<float> jumpRecording;
+    private List<Vector3> positionRecording;
+    private List<float> rotationRecording;
 
     [Header("Config")]
     [SerializeField] private float moveSpeed;
@@ -74,10 +80,17 @@ public class PlayerMovement : MonoBehaviour
     private void Start()
     {
         rb = gameObject.GetComponent<Rigidbody2D>();
+        //sr = gameObject.GetComponent<SpriteRenderer>();
         spawnPos = transform.position;
+
+        dummyPlayerRb = dummyPlayer.GetComponent<Rigidbody2D>();
+        dummyPlayer.SetActive(false);
+
 
         moveRecording = new List<float>();
         jumpRecording = new List<float>();
+        positionRecording = new List<Vector3>();
+        rotationRecording = new List<float>();
 
         GameState.Instance.OnPhaseChange += PhaseChange;
     }
@@ -85,20 +98,21 @@ public class PlayerMovement : MonoBehaviour
     private void Update()
     {
 
+        if (GameState.Instance.currPhase == GamePhase.PLAYBACK) return;
+
         float moveInput = move.ReadValue<float>();
         float jumpInput = jump.ReadValue<float>();
+
+
+        HandleMoveInput(move.ReadValue<float>());
+        HandleJumpInput(jump.ReadValue<float>());
 
         if (GameState.Instance.currPhase == GamePhase.RECORDING)
         {
             moveRecording.Add(moveInput);
-            jumpRecording.Add(jumpInput);
-            moveVFX.UpdateMoveVFX(moveInput);
-        }
-        else if (GameState.Instance.currPhase == GamePhase.PLANNING)
-        {
-            HandleMoveInput(moveInput);
-            HandleJumpInput(jumpInput);
-            moveVFX.UpdateMoveVFX(moveInput);
+            //jumpRecording.Add(jumpInput);
+            positionRecording.Add(transform.position);
+            rotationRecording.Add(rb.rotation);
         }
     }
 
@@ -107,20 +121,44 @@ public class PlayerMovement : MonoBehaviour
         switch (GameState.Instance.currPhase)
         {
             case GamePhase.PLANNING:
-                StopAllCoroutines();
-                ResetPosition();
+                StartPlanning();
                 break;
             case GamePhase.RECORDING:
-                StopAllCoroutines();
-                ResetPosition();
-                moveRecording.Clear();
-                jumpRecording.Clear();
+                StartRecording();
                 break;
             case GamePhase.PLAYBACK:
-                StartCoroutine(PlaybackMovement());
+                StartPlayback();
                 break;
         }
 
+    }
+
+    private void StartPlanning()
+    {
+        StopAllCoroutines();
+        ResetPosition();
+        sr.enabled = true;
+        dummyPlayer.SetActive(false);
+    }
+
+    private void StartRecording()
+    {
+        StopAllCoroutines();
+        ResetPosition();
+        moveRecording.Clear();
+        jumpRecording.Clear();
+        positionRecording.Clear();
+        rotationRecording.Clear();
+        sr.enabled = false;
+        dummyPlayer.SetActive(true);
+        dummyPlayer.transform.position = gameObject.transform.position;
+        dummyPlayer.transform.rotation = Quaternion.identity;
+    }
+
+    private void StartPlayback()
+    {
+        StartCoroutine(PlaybackMovement());
+        sr.enabled = false;
     }
 
     private IEnumerator PlaybackMovement()
@@ -129,10 +167,14 @@ public class PlayerMovement : MonoBehaviour
         int endIndex = Math.Min(moveRecording.Count, jumpRecording.Count); // safety. also, calculate once instead of having two conditionals
         while (pIndex < endIndex)
         {
-            HandleMoveInput(moveRecording[pIndex]);
-            HandleJumpInput(jumpRecording[pIndex]);
+            //HandleMoveInput(moveRecording[pIndex]);
+            //HandleJumpInput(jumpRecording[pIndex]);
+
+            dummyPlayer.transform.position = positionRecording[pIndex];
+            dummyPlayerRb.SetRotation(rotationRecording[pIndex]);
 
             moveVFX.UpdateMoveVFX(moveRecording[pIndex]);
+            if (jumpRecording[pIndex] > 0) moveVFX.SpawnJumpEffect();
 
             pIndex++;
             yield return null;
@@ -144,6 +186,7 @@ public class PlayerMovement : MonoBehaviour
     {
         float moveAmount = rawMoveInput * moveSpeed * Time.deltaTime;
         transform.position = new Vector3(transform.position.x + moveAmount, transform.position.y, transform.position.z);
+        moveVFX.UpdateMoveVFX(rawMoveInput);
     }
 
     private void HandleJumpInput(float rawJumpInput)
@@ -151,11 +194,15 @@ public class PlayerMovement : MonoBehaviour
         jumpCooldownTimer -= Time.deltaTime;
         if (jumpCooldownTimer > 0) return;
 
-        if (rawJumpInput > 0)
+        float jumped = 0;
+        if (rawJumpInput > 0 && IsGrounded())
         {
-
-            if (IsGrounded()) Jump();
+            jumped = 1;
+            Jump();
+            moveVFX.SpawnJumpEffect();
         }
+
+        if (GameState.Instance.currPhase == GamePhase.RECORDING) jumpRecording.Add(jumped);
 
     }
 
@@ -176,6 +223,7 @@ public class PlayerMovement : MonoBehaviour
     {
         jumpCooldownTimer = jumpCooldown;
         rb.AddForce(Vector2.up * jumpForce);
+        moveVFX.SpawnJumpEffect();
     }
 
     private void Die()

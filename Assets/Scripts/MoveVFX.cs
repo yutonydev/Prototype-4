@@ -2,11 +2,15 @@ using UnityEngine;
 
 public class MoveVFX : MonoBehaviour
 {
-    [Header("References")]
+    [Header("Glow References")]
     [SerializeField] private Material leftGlowMat;
     [SerializeField] private Material leftGlowParticlesMat;
     [SerializeField] private Material rightGlowMat;
     [SerializeField] private Material rightGlowParticlesMat;
+
+    [Header("Jump References")]
+    [SerializeField] private GameObject jumpEffect;
+    [SerializeField] private Transform jumpEffectSpawnPoint;
 
     [Header("Config")]
     [SerializeField] private float moveGlowTime; // how fast the glow effect turns on/off
@@ -14,6 +18,11 @@ public class MoveVFX : MonoBehaviour
     // timers
     private float leftGlowTimer = 0;
     private float rightGlowTimer = 0;
+
+    public void SpawnJumpEffect()
+    {
+        Instantiate(jumpEffect, jumpEffectSpawnPoint);
+    }
 
     public void UpdateMoveVFX(float moveInput)
     {
