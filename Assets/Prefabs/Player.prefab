@@ -324,6 +324,9 @@ MonoBehaviour:
     - {fileID: 2603565402684661498}
     - {fileID: 9093903129812528875}
     - {fileID: 2031340481761992380}
+  sr: {fileID: 883415082990309352}
+  moveVFX: {fileID: 0}
+  dummyPlayer: {fileID: 0}
   move:
     m_Name: Move
     m_Type: 0
