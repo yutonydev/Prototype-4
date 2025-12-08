@@ -14,7 +14,7 @@ public class Bouncepad : MonoBehaviour
         if (other.gameObject.CompareTag("Player")){
          Rigidbody2D rb = other.transform.parent.gameObject.GetComponent<Rigidbody2D>();
          if (rb){
-            rb.AddForce(Vector2.up * 10f, ForceMode2D.Impulse);
+            rb.AddForce(Vector2.up * 15.5f, ForceMode2D.Impulse);
          }
          
        }
